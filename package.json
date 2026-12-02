@@ -1,0 +1,23 @@
+{
+  "name": "site-viagem",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "php -S localhost:8000",
+    "lint:php": "php -l processaFormulario.php",
+    "test": "npm run lint:php"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VITAO23/site-viagem.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/VITAO23/site-viagem/issues"
+  },
+  "homepage": "https://github.com/VITAO23/site-viagem#readme",
+  "description": ""
+}
