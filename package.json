@@ -1,23 +1,61 @@
 {
-  "name": "site-viagem",
+  "name": "travel-planner",
   "version": "1.0.0",
   "private": true,
-  "main": "index.js",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12 <23"
+  },
   "scripts": {
-    "start": "php -S localhost:8000",
-    "lint:php": "php -l processaFormulario.php",
-    "test": "npm run lint:php"
+    "dev": "concurrently -n WEB,API -c cyan,green \"npm run dev -w @travel/web\" \"npm run dev -w @travel/api\"",
+    "build": "npm run db:generate && npm run build -w @travel/web && npm run build -w @travel/api",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p apps/api",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:build": "node scripts/test-build.mjs",
+    "start": "npm run dev:web",
+    "dev:web": "npm run dev -w @travel/web",
+    "dev:api": "npm run dev -w @travel/api"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/VITAO23/site-viagem.git"
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^17.2.3",
+    "zod": "^4.6.7"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/VITAO23/site-viagem/issues"
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.19.0",
+    "@types/supertest": "^6.0.3",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.6.2",
+    "prisma": "^7.10.1",
+    "supertest": "^7.1.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^5.1.2"
   },
-  "homepage": "https://github.com/VITAO23/site-viagem#readme",
-  "description": ""
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    },
+    "esbuild": "^0.28.2"
+  }
 }
