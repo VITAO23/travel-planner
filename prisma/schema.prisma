@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+datasource db {
+  provider = "postgresql"
+  schemas = ["viagem"]
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  email String @unique
+  passwordHash String
+  createdAt DateTime @default(now())
+  trips Trip[]
+  sessions Session[]
+  resets PasswordReset[]
+  @@schema("viagem")
+}
+
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+  @@schema("viagem")
+}
+
+model PasswordReset {
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expiresAt DateTime
+  @@schema("viagem")
+}
+
+model Trip {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  title String
+  startDate String @db.VarChar(10)
+  endDate String @db.VarChar(10)
+  budget Int
+  currency String @db.VarChar(3)
+  notes String @default("")
+  cover String @default("coast")
+  createdAt DateTime @default(now())
+  destinations Destination[]
+  items TripItem[]
+  @@index([userId,startDate])
+  @@schema("viagem")
+}
+
+model Destination {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  position Int
+  tripId String @db.Uuid
+  trip Trip @relation(fields:[tripId],references:[id],onDelete:Cascade)
+  @@index([tripId])
+  @@schema("viagem")
+}
+
+model TripItem {
+  id String @id @default(uuid()) @db.Uuid
+  tripId String @db.Uuid
+  trip Trip @relation(fields:[tripId],references:[id],onDelete:Cascade)
+  kind String
+  title String
+  date String @db.VarChar(10)
+  time String @db.VarChar(5)
+  endDate String? @db.VarChar(10)
+  location String @default("")
+  notes String @default("")
+  amount Int
+  category String
+  reservationType String?
+  @@index([tripId,kind,date])
+  @@schema("viagem")
+}
+
+model RateLimit {
+  key String @id
+  hits Int
+  resetAt DateTime
+  @@index([resetAt])
+  @@schema("viagem")
+}
